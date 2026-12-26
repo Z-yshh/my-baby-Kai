@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I made you a little sky</title>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#1d1638;--dusk:#4a2a5e;--moon:#fff3e2;--rose:#ff8fa8;--gold:#ffd58a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(var(--night),var(--dusk)) fixed;color:var(--moon);font:1.05rem/1.7 "Nunito Sans",sans-serif;text-align:center;display:flex;justify-content:center;align-items:center;padding:24px}
+main{width:100%;max-width:460px}
+h1{font:400 2.1rem/1.25 Gloock,Georgia,serif;margin-bottom:14px}
+section{display:none}
+section.on{display:block;animation:in .9s ease}
+@keyframes in{from{opacity:0}}
+button,a.btn{font:700 1rem "Nunito Sans",sans-serif;border-radius:40px;padding:13px 28px;margin:8px 4px;cursor:pointer;border:2px solid var(--rose);background:var(--rose);color:var(--night);text-decoration:none;display:inline-block}
+.quiet{background:transparent!important;color:var(--moon)!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{width:100%;overflow:visible;margin:10px 0}
+.star{cursor:pointer;fill:var(--moon);opacity:.55}
+.star.next{fill:var(--gold);opacity:1;animation:pulse 1.4s infinite}
+.star.lit{fill:var(--rose);opacity:1}
+@keyframes pulse{50%{opacity:.35}}
+#line{fill:none;stroke:var(--gold);stroke-width:.6;stroke-linejoin:round;transition:fill 1.5s}
+.done #line{fill:rgba(255,143,168,.35)}
+#words{min-height:7em}
+.fall{position:fixed;top:-30px;color:var(--rose);pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
+.env{position:relative;width:260px;height:170px;margin:56px auto 24px;background:var(--moon);border:0;border-radius:8px;padding:0;display:block;perspective:600px}
+.env i{position:absolute;inset:0 0 auto;height:95px;background:#f3d9c4;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s;z-index:2}
+.env b{position:absolute;left:104px;top:62px;width:52px;height:52px;border-radius:50%;background:#c43e62;color:var(--moon);font-size:26px;line-height:52px;z-index:3;transition:opacity .3s}
+.env span{position:absolute;inset:14px 18px;background:#fff;color:var(--night);font:1.3rem/1.4 Gloock,serif;padding-top:22px;transition:transform .8s .5s;z-index:1}
+.env.open i{transform:rotateX(180deg);z-index:0}.env.open b{opacity:0}.env.open span{transform:translateY(-70px)}
+.tw{position:fixed;width:3px;height:3px;border-radius:50%;background:var(--moon);animation:pulse 3s infinite;z-index:-1}
+#face{font-size:3.5rem}
+#yesBtn,#no{transition:transform .35s;position:relative}
+#yesBtn{z-index:2}
+#plea{min-height:3.5em;color:var(--gold);font-weight:700}
+#talk{color:var(--moon);font-size:.9rem}
+.ticket{background:var(--moon);color:var(--night);border-radius:18px;margin:18px 0;padding:20px;border:3px dashed var(--rose)}
+.ticket strong{display:block;font:2rem Gloock,serif}
+body{padding-bottom:170px}
+.garden{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;z-index:-1}
+.tulip{width:56px;flex:none;margin:0 -5px;transform-origin:bottom;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.bouquet{display:flex;justify-content:center;align-items:flex-end}
+</style>
+</head>
+<body>
+<main>
+  <section class="on" id="s1">
+    <h1 id="hello"></h1>
+    <p>A letter arrived for you. It's sealed with my whole heart.</p>
+    <button class="env" id="env" aria-label="Open the letter"><i></i><b>♥</b><span>For Kai,<br>my baby</span></button>
+    <p>Tap to open</p>
+  </section>
+
+  <section id="s2">
+    <h1>Touch the glowing star</h1>
+    <svg id="sky" viewBox="0 0 100 90" aria-label="Stars to light"><polyline id="line"/></svg>
+    <p id="words" aria-live="polite">Each one holds something I want you to know.</p>
+    <button id="ask" hidden onclick="go('s3')">There's one more thing</button>
+  </section>
+
+  <section id="s3">
+    <h1 id="question"></h1>
+    <p>Just you and me. No one else on either side. I want to choose you on the exciting days and on the ordinary Tuesdays, and I want to be someone you feel safe choosing back.</p>
+    <p>Take all the time you need. I want your real answer.</p>
+    <div id="face" aria-hidden="true">🥰</div>
+    <p id="plea" aria-live="polite"></p>
+    <button id="yesBtn" onclick="yes()">Yes, only us</button>
+    <button class="quiet" id="no">No</button>
+    <p><a id="talk" hidden>Can we talk about it first?</a></p>
+  </section>
+
+  <section id="s4">
+    <h1>You just became my favorite yes</h1>
+    <div class="ticket">Admit two, and only two<strong>Kai &amp; me</strong><span id="stamp"></span><br>Valid for every sunset, snack run and bad day. No expiry.</div>
+    <p>My promises: I'll be honest with you, I'll listen, and I'll keep asking you out as if I still have to win you.</p>
+    <a class="btn" id="reply">Send him your yes</a>
+  </section>
+
+  </main>
+
+<script>
+// ===== MAKE IT YOURS =====
+const HER = "Kai";          // her name or nickname
+const HIM = "Your favorite person"; // your name
+const PHONE = "";               // your number with country code, digits only, e.g. 639XXXXXXXXX
+const REASONS = [               // replace with real moments: that's what will melt her
+  "The way you laugh makes me want to be funnier.",
+  "When something good happens, you're the first person I want to tell.",
+  "You make ordinary places feel like somewhere I want to stay.",
+  "I love how your mind works, even when you're overthinking.",
+  "With you, I don't have to pretend to be anyone else.",
+  "I want to know what comforts you, and get very good at it.",
+  "When I picture what's next, you're already there."
+];
+// =========================
+
+const $ = id => document.getElementById(id);
+const go = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); };
+$("hello").textContent = HER + ", my baby";
+$("question").textContent = HER + ", my baby, will you date me, and only me?";
+
+const points = [[50,25],[73,7],[95,30],[78,58],[50,83],[22,58],[5,30],[27,7]];
+const order = [0,1,2,3,4,5,6,7];
+const NS = "http://www.w3.org/2000/svg";
+let lit = 0;
+const stars = order.map(i => {
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("cx", points[i][0]);
+  c.setAttribute("cy", points[i][1]);
+  c.setAttribute("r", 3.5);
+  c.setAttribute("class", "star" + (i ? "" : " next"));
+  c.setAttribute("tabindex", 0);
+  c.setAttribute("role", "button");
+  c.setAttribute("aria-label", "Star " + (i + 1));
+  c.onclick = () => light(i);
+  c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); light(i); } };
+  $("sky").appendChild(c);
+  return c;
+});
+
+function light(i) {
+  if (i !== lit) return;
+  stars[i].setAttribute("class", "star lit");
+  lit++;
+  const shown = points.slice(0, lit);
+  if (lit === points.length) shown.push(points[0]);
+  $("line").setAttribute("points", shown.join(" "));
+  $("words").textContent = REASONS[i] || "And that's a heart. Mine, if you couldn't tell.";
+  if (stars[lit]) stars[lit].setAttribute("class", "star next");
+  else { $("sky").classList.add("done"); $("ask").hidden = false; }
+}
+
+function link(text) {
+  return PHONE ? "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(text)
+               : "sms:?&body=" + encodeURIComponent(text);
+}
+$("reply").href = link("Yes. Only us. ❤️ From " + HER);
+$("talk").href = link("I saw your sky. Can we talk?");
+
+$("env").onclick = function () {
+  this.classList.add("open");
+  this.disabled = true;
+  setTimeout(() => go("s2"), 2400);
+};
+
+const PLEAS = [
+  ["🥺", "Wait, baby. Did your finger slip?"],
+  ["🍟", "What if I share my fries? The good ones."],
+  ["🧸", "I offer unlimited hugs, delivered on request."],
+  ["🎧", "You can pick the music. Every single time."],
+  ["🌧️", "I'll hold the umbrella, even if my shoulder gets wet."],
+  ["🌙", "I asked the moon. She says you two would look cute... with me."],
+  ["💐", "Flowers, and not only on special days."],
+  ["💗", "Still here, still choosing you. Ask me again tomorrow and it's the same."]
+];
+let tries = 0;
+$("no").onclick = () => {
+  const [face, words] = PLEAS[tries % PLEAS.length];
+  tries++;
+  $("face").textContent = face;
+  $("plea").textContent = words;
+  $("question").textContent = tries % 2 ? "So, Kai... only us?" : "Kai, my baby, will you be mine only?";
+  $("yesBtn").style.transform = "scale(" + Math.min(1 + tries * 0.07, 1.4) + ")";
+  $("no").style.transform = "translate(" + (Math.random() * 60 - 30) + "px," + (Math.random() * 30) + "px) scale(" + Math.max(1 - tries * 0.04, 0.75) + ")";
+  if (tries >= PLEAS.length) $("talk").hidden = false;
+};
+
+for (let n = 0; n < 50; n++) {
+  const t = document.createElement("span");
+  t.className = "tw";
+  t.style.left = Math.random() * 100 + "vw";
+  t.style.top = Math.random() * 100 + "vh";
+  t.style.animationDelay = Math.random() * 3 + "s";
+  document.body.appendChild(t);
+}
+
+function yes() {
+  go("s4");
+  $("stamp").textContent = "Us, starting " + new Date().toLocaleDateString("en-US", {dateStyle:"long"}) + ". Love, " + HIM + ".";
+  for (let n = 0; n < 60; n++) {
+    const h = document.createElement("span");
+    h.className = "fall";
+    h.textContent = "♥";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 12 + Math.random() * 22 + "px";
+    h.style.animationDuration = 3 + Math.random() * 4 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 7000);
+  }
+}
+
+function tulip(color, h, delay) {
+  const d = document.createElement("div");
+  d.className = "tulip";
+  d.style.animationDelay = -delay + "s";
+  d.innerHTML = `<svg viewBox="0 0 40 100" style="margin:0;height:${h}px" aria-hidden="true">
+    <path d="M20 35V100" stroke="#6fbf8b" stroke-width="3"/>
+    <path d="M20 98C2 85 3 65 7 55C10 72 17 80 20 90ZM20 98C38 88 38 72 34 64C30 78 23 84 20 92Z" fill="#6fbf8b"/>
+    <path d="M7 8L14 17L20 3L26 17L33 8C38 28 32 41 20 41C8 41 2 28 7 8Z" fill="${color}"/>
+    <path d="M20 3C12 15 11 30 20 41C29 30 28 15 20 3Z" fill="#fff" opacity=".22"/>
+  </svg>`;
+  return d;
+}
+const COLORS = ["#ff8fa8", "#ffd58a", "#e85d75", "#c9a0ff", "#fff3e2"];
+function plant(box, count, base) {
+  for (let n = 0; n < count; n++) box.appendChild(tulip(COLORS[n % 5], base + (n * 37 % 50), n * 0.6));
+}
+const garden = document.createElement("div");
+garden.className = "garden";
+document.body.appendChild(garden);
+plant(garden, Math.min(Math.ceil(innerWidth / 46), 30), 90);
+const bouquet = document.createElement("div");
+bouquet.className = "bouquet";
+$("s4").prepend(bouquet);
+plant(bouquet, 5, 100);
+</script>
+</body>
+</html>
